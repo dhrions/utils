@@ -15,13 +15,6 @@ IA…), publiés en site Antora, et des exemples Python classés par thème sous
 (dataframe, json, folium, click…), souvent en notebooks. Rien n'y est empaqueté ni
 installable : on y recopie un bout de code déjà écrit, on ne l'importe pas.
 
-[source,bash]
-----
-# générer la doc localement
-cd docs
-npx antora antora-playbook.yml
-----
-
 == 📂 Contenu
 
 Ce document rassemble des bouts de code qui peuvent être utiles à réutiliser pour gagner du temps #flemme #DRY.
@@ -32,6 +25,17 @@ Il se compose d'un dossier :
 * 📝 link:asciidoc[asciidoc] pour réécrire facilement des fichiers asciidoc.
 
 Pour choisir les composants d'un ordinateur que l'on souhaite construire, on peut utiliser le site https://fr.pc-builder.io/[PC Builder].
+
+== 📖 Documentation
+
+Pour générer la documentation localement :
+
+[source,bash]
+----
+# générer la doc localement
+cd docs
+npx antora antora-playbook.yml
+----
 
 == 🔗 Liens utiles
 

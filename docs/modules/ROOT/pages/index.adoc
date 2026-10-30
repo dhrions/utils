@@ -10,13 +10,6 @@ IA…), publiés en site Antora, et des exemples Python classés par thème sous
 (dataframe, json, folium, click…), souvent en notebooks. Rien n'y est empaqueté ni
 installable : on y recopie un bout de code déjà écrit, on ne l'importe pas.
 
-[source,bash]
-----
-# générer la doc localement
-cd docs
-npx antora antora-playbook.yml
-----
-
 == Contenus
 
 === Développement
