@@ -10,9 +10,17 @@ ____
 
 == ⚡ TL;DR
 
-* 🗂️ Regroupe des pages de doc par domaine (git, python, linux, docker, asciidoc, ...) et des scripts Python réutilisables
-* 🎯 Quand : pour retrouver un bout de code ou une doc pratique déjà écrite, plutôt que de la réécrire
-* 🚀 `npx antora antora-playbook.yml` (depuis `docs/`) — génère la doc localement
+Rassemble des guides pratiques par domaine (git, python, linux, docker, asciidoc, regex,
+IA…), publiés en site Antora, et des exemples Python classés par thème sous `python/`
+(dataframe, json, folium, click…), souvent en notebooks. Rien n'y est empaqueté ni
+installable : on y recopie un bout de code déjà écrit, on ne l'importe pas.
+
+[source,bash]
+----
+# générer la doc localement
+cd docs
+npx antora antora-playbook.yml
+----
 
 Ce document rassemble des bouts de code qui peuvent être utiles à réutiliser pour gagner du temps #flemme #DRY.
 
