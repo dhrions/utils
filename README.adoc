@@ -22,6 +22,8 @@ cd docs
 npx antora antora-playbook.yml
 ----
 
+== 📂 Contenu
+
 Ce document rassemble des bouts de code qui peuvent être utiles à réutiliser pour gagner du temps #flemme #DRY.
 
 Il se compose d'un dossier :
