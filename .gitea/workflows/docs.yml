@@ -16,12 +16,16 @@ on:
     paths:
       - 'docs/**'
       - '.gitea/workflows/docs.yml'
-      # L'illustration du dépôt et ses métadonnées sont déployées par ce
-      # workflow : sans ces deux filtres, une régénération par imgforge ne
-      # déclencherait aucun run et la copie publiée resterait périmée.
-      - '.repo-meta.json'
+      # L'illustration du dépôt est déployée par ce workflow : sans ce
+      # filtre, une régénération par imgforge ne déclencherait aucun run et
+      # la copie publiée resterait périmée.
       - '*.png'
   workflow_dispatch:
+
+env:
+  # Épinglée pour la reproductibilité — vérifier les releases avant de faire
+  # monter ce numéro : https://www.npmjs.com/package/@antora/cli
+  ANTORA_VERSION: "3.1.15"
 
 jobs:
   build-and-deploy:
@@ -47,7 +51,7 @@ jobs:
           node-version: '20'
 
       - name: Install Antora
-        run: npm install -g @antora/cli @antora/site-generator
+        run: npm install -g @antora/cli@${ANTORA_VERSION} @antora/site-generator@${ANTORA_VERSION}
 
       - name: Build documentation
         working-directory: docs
@@ -114,26 +118,16 @@ jobs:
           echo "Deployment complete!"
           ls -la /deploy/dhrions/$REPO/
 
-      - name: Deploy project metadata and icon
+      - name: Deploy project icon
         run: |
-          # Copy .repo-meta.json if it exists at the repo root
-          if [ -f ".repo-meta.json" ]; then
-            cp .repo-meta.json /deploy/dhrions/$REPO/.repo-meta.json
-            echo "Deployed .repo-meta.json"
-
-            # Extract image field and copy the icon if specified
-            ICON=$(node -e "try{const m=JSON.parse(require('fs').readFileSync('.repo-meta.json','utf8'));if(m.image)console.log(m.image)}catch(e){}")
-            if [ -n "$ICON" ]; then
-              # Reject absolute paths and traversal before resolving, so a malicious
-              # .repo-meta.json can't make the icon escape the repo root.
-              ICON_REAL=$(realpath -m -- "$ICON" 2>/dev/null || true)
-              if [ -n "$ICON_REAL" ] && [ -f "$ICON_REAL" ] && [ "${ICON_REAL#"$PWD"/}" != "$ICON_REAL" ]; then
-                cp "$ICON_REAL" /deploy/dhrions/$REPO/"$ICON"
-                echo "Deployed icon: $ICON"
-              else
-                echo "::warning::Icon path '$ICON' rejected (outside repo root or missing)"
-              fi
-            fi
+          # imgforge names the illustration after the repository, and the
+          # repos-meta index generator looks for exactly that file in the
+          # deploy directory (<REPO>/<repository name>.png, REPO may differ
+          # from the repository name). No metadata file is read or deployed.
+          ICON="${GITHUB_REPOSITORY##*/}.png"
+          if [ -f "$ICON" ]; then
+            cp "$ICON" /deploy/dhrions/$REPO/"$ICON"
+            echo "Deployed icon: $ICON"
           fi
 
       - name: Trigger repos-meta index regeneration
@@ -141,12 +135,15 @@ jobs:
         env:
           GITEA_TOKEN: ${{ secrets.REPOS_META_DISPATCH_TOKEN }}
         run: |
+          # -K - lit l'en-tête Authorization depuis stdin plutôt que l'argv : un token
+          # passé en -H apparaîtrait en clair dans /proc/<pid>/cmdline le temps de l'appel.
           HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" \
             -X POST \
-            -H "Authorization: token ${GITEA_TOKEN}" \
+            -K - \
             -H "Content-Type: application/json" \
             -d '{"ref":"main"}' \
-            "https://gitea.dhrions.fr/api/v1/repos/dhrions/repos-meta/actions/workflows/docs.yml/dispatches")
+            "https://gitea.dhrions.fr/api/v1/repos/dhrions/repos-meta/actions/workflows/docs.yml/dispatches" \
+            <<< "header = \"Authorization: token ${GITEA_TOKEN}\"")
           if [ "$HTTP_CODE" = "204" ] || [ "$HTTP_CODE" = "200" ]; then
             echo "Successfully triggered repos-meta index regeneration"
           else
