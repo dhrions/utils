@@ -10,7 +10,7 @@
 # vraie première ligne de défense, sans action supplémentaire.
 #
 # Contournement ponctuel : `git push --no-verify`.
-# Référence : repos-meta/SECRET_SCANNING.md.
+# Référence : SECRET_SCANNING.md (normes du parc).
 
 set -uo pipefail
 
@@ -49,7 +49,7 @@ while read -r local_ref local_sha remote_ref remote_sha; do
     echo "🚫 Push refusé — secret détecté dans ${local_ref} :" >&2
     cat "$log_file" >&2
     echo "" >&2
-    echo "   Faux positif ? Ajoute une règle d'allowlist (repos-meta/SECRET_SCANNING.md)." >&2
+    echo "   Faux positif ? Ajoute une règle d'allowlist (SECRET_SCANNING.md, normes du parc)." >&2
     echo "   Contournement ponctuel : git push --no-verify" >&2
     status=1
   fi
