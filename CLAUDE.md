@@ -9,30 +9,22 @@ This is a documentation and utilities repository written primarily in French. It
 - Python utility scripts and Jupyter notebooks
 - Antora configuration for building documentation sites
 
-## Key Commands
-
-### Antora Documentation Build
-
-Build the Antora documentation site:
-```bash
-cd docs
-npx antora antora-playbook.yml
-```
-Output is generated to `docs/build/`.
+Building the Antora site: `README.adoc` § Documentation.
 
 ## Architecture
 
 ### Documentation Structure
 
-- **`docs/`**: Antora documentation site (source of truth), with a `modules/<topic>/pages/` per topic (git, python, linux, docker, asciidoc, ai, jwt, information-theory, roadmap, ...) and `docs/modules/ROOT/nav.adoc` for navigation
-- **Topic directories** (`python/`, `asciidoc/`, etc.) at the repo root: reusable code/snippets referenced from the README, separate from the `docs/` narrative content
+- **`docs/`**: Antora documentation site (source of truth), with a `modules/<topic>/pages/` per topic and `docs/modules/ROOT/nav.adoc` for navigation
+- **`python/`** at the repo root: reusable code and snippets, separate from the `docs/` narrative content
 
 ### Python Utilities
 
-- **`python/`**: Various Python examples and notebooks organized by topic (dataframe, pdf, json, folium, etc.)
-- Each Python subdirectory typically has its own `env/` virtual environment
+- **`python/`**: Various Python examples and notebooks organized by topic (dataframe, json, folium, click, etc.)
+- Dependencies are listed in `python/requirements.txt`, and in a `requirements.txt` of their own for
+  `dataframe/` and `nlp/nltk/`; no virtual environment is versioned
 - The AsciiDoc link checker that used to live in `scripts/adoc_link_check/` moved to its own
-  dedicated repo, `~/repos/adoc-link-checker` — use that repo, not a copy in `utils`
+  dedicated repo, `~/repos/adoc-link-checker` — use that repo, never bring a copy back into `utils`
 
 ### Conventions
 
